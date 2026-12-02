@@ -16,6 +16,7 @@ const expected = {
   'src/hooks-order.tsx': ['hooks/sort'],
   'src/lib/restricted.ts': ['import-x/no-restricted-paths'],
   'src/missing-key.tsx': ['@eslint-react/no-missing-key'],
+  'src/modules/board/deep-import.ts': ['k8/module-boundaries'],
   'src/set-state-in-effect.tsx': ['react-hooks/set-state-in-effect'],
   'src/sort-objects.ts': ['perfectionist/sort-objects'],
   'src/switch.ts': ['@typescript-eslint/switch-exhaustiveness-check'],

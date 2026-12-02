@@ -14,11 +14,12 @@
   "type": "module",
   "main": "eslint.config.js",
   "files": [
-    "eslint.config.js"
+    "eslint.config.js",
+    "rules"
   ],
   "scripts": {
     "setup": "[[ -s $HOME/.nvm/nvm.sh ]] && . $HOME/.nvm/nvm.sh && nvm use && pnpm i",
-    "test": "node --test test/config.test.js",
+    "test": "node --test test/*.test.js",
     "publish": "semantic-release"
   },
   "devDependencies": {

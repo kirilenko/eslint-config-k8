@@ -12,6 +12,8 @@ import pluginSimpleImportSort from 'eslint-plugin-simple-import-sort'
 import globals from 'globals'
 import tsEslint from 'typescript-eslint'
 
+import moduleBoundaries from './rules/module-boundaries.js'
+
 const eslintReactRecommended = pluginEslintReact.configs['recommended-type-checked']
 
 // @eslint-react ports the hooks rules; the official eslint-plugin-react-hooks keeps them instead
@@ -161,6 +163,15 @@ export default defineConfig(
           ],
         },
       ],
+    },
+  },
+
+  {
+    // Modules in src/modules/<name> are imported only through their index (@/modules/<name>)
+    files: ['**/src/**/*.{ts,tsx}'],
+    plugins: { k8: { meta: { name: 'k8' }, rules: { 'module-boundaries': moduleBoundaries } } },
+    rules: {
+      'k8/module-boundaries': 'error',
     },
   },
 
