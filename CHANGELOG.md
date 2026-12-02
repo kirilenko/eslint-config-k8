@@ -1,3 +1,10 @@
+# [4.1.0](https://github.com/kirilenko/eslint-config-k8/compare/v4.0.0...v4.1.0) (2026-12-02)
+
+
+### Features
+
+* add k8/module-boundaries rule ([4a46080](https://github.com/kirilenko/eslint-config-k8/commit/4a4608085282150191ce5c1411ec840c63d0405b))
+
 # [4.0.0](https://github.com/kirilenko/eslint-config-k8/compare/v3.0.4...v4.0.0) (2026-11-09)
 
 
