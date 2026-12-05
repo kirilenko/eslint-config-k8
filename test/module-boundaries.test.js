@@ -42,6 +42,16 @@ tester.run('module-boundaries', moduleBoundaries, {
       filename: inModule('table-ui/index.ts'),
     },
     {
+      code: "export { merge } from '@/modules/table-model/ops/merge'",
+      errors: [{ messageId: 'deepImport' }],
+      filename: inModule('table-ui/index.ts'),
+    },
+    {
+      code: "export * from '@/modules/table-model/ops/merge'",
+      errors: [{ messageId: 'selfAlias' }],
+      filename: inModule('table-model/index.ts'),
+    },
+    {
       code: "const m = import('@/modules/board/history')",
       errors: [{ messageId: 'deepImport' }],
       filename: `${SRC}/app/app.tsx`,
@@ -76,6 +86,26 @@ tester.run('module-boundaries', moduleBoundaries, {
     },
     {
       code: "import { merge } from './ops/merge'",
+      filename: inModule('table-model/index.ts'),
+    },
+    {
+      code: "export * from './ops/merge'",
+      filename: inModule('table-model/index.ts'),
+    },
+    {
+      code: "export { merge } from './ops/merge'",
+      filename: inModule('table-model/index.ts'),
+    },
+    {
+      code: "export type { Cell } from './types'",
+      filename: inModule('table-model/index.ts'),
+    },
+    {
+      code: "export * from '@/modules/board'",
+      filename: inModule('table-ui/index.ts'),
+    },
+    {
+      code: 'export const version = 1',
       filename: inModule('table-model/index.ts'),
     },
     {
