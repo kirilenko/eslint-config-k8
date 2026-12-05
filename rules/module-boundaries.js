@@ -7,10 +7,8 @@ import path from 'node:path'
  * Inside its own module, code imports relatively; `@/modules/<own>` is a self-import through the public API.
  */
 
-const INDEX_RE = /^\/index(\.(ts|tsx|js|jsx))?$/
-
 /**
- * @typedef {{ name: string, rest: string }} ModulePath
+ * @typedef {{ name: string, rest: string }} ModuleLocation
  * @typedef {import('estree').ImportDeclaration
  *   | import('estree').ExportNamedDeclaration
  *   | import('estree').ExportAllDeclaration
@@ -19,104 +17,111 @@ const INDEX_RE = /^\/index(\.(ts|tsx|js|jsx))?$/
 
 /**
  * Root `src` directory of the file (the last `/src/` segment, so it works inside monorepo packages too).
- * @param {string} filename
+ * @param {string} currentFile
  * @returns {string | null}
  */
-const findSrcRoot = (filename) => {
+const findSrcRoot = (currentFile) => {
   const marker = `${path.sep}src${path.sep}`
-  const at = filename.lastIndexOf(marker)
-  return at === -1 ? null : filename.slice(0, at + marker.length - 1)
+  const at = currentFile.lastIndexOf(marker)
+  return at === -1 ? null : currentFile.slice(0, at + marker.length - 1)
 }
 
 /**
  * Splits an absolute path inside `<src>/modules/` into module name and the rest (`''`, `/index.ts`, `/ops/merge`).
- * @param {string} srcRoot
- * @param {string} absolute
- * @returns {ModulePath | null}
+ * @param {string} currentSrcRoot
+ * @param {string} currentFileOrImportedPath
+ * @returns {ModuleLocation | null}
  */
-const parseModulePath = (srcRoot, absolute) => {
-  const modulesDir = path.join(srcRoot, 'modules') + path.sep
-  if (!absolute.startsWith(modulesDir)) return null
-  const relative = absolute.slice(modulesDir.length).split(path.sep).join('/')
-  const slash = relative.indexOf('/')
+const getModuleLocation = (currentSrcRoot, currentFileOrImportedPath) => {
+  const modulesDir = path.join(currentSrcRoot, 'modules') + path.sep
+  if (!currentFileOrImportedPath.startsWith(modulesDir)) return null
+  const pathInModules = currentFileOrImportedPath
+    .slice(modulesDir.length)
+    .split(path.sep)
+    .join('/')
+  const slash = pathInModules.indexOf('/')
   return slash === -1
-    ? { name: relative, rest: '' }
-    : { name: relative.slice(0, slash), rest: relative.slice(slash) }
+    ? { name: pathInModules, rest: '' }
+    : { name: pathInModules.slice(0, slash), rest: pathInModules.slice(slash) }
 }
 
 /**
  * Resolves an `@/` or relative import to an absolute path; other specifiers (packages, other aliases) give `null`.
- * @param {string} srcRoot
- * @param {string} filename
- * @param {string} source
+ * @param {string} currentSrcRoot
+ * @param {string} currentFile
+ * @param {string} importSpecifier
  * @returns {string | null}
  */
-const resolveSource = (srcRoot, filename, source) => {
-  if (source.startsWith('@/')) return path.join(srcRoot, source.slice(2))
+const resolveImportPath = (currentSrcRoot, currentFile, importSpecifier) => {
+  if (importSpecifier.startsWith('@/'))
+    return path.join(currentSrcRoot, importSpecifier.slice(2))
   if (
-    source === '.' ||
-    source === '..' ||
-    source.startsWith('./') ||
-    source.startsWith('../')
+    importSpecifier === '.' ||
+    importSpecifier === '..' ||
+    importSpecifier.startsWith('./') ||
+    importSpecifier.startsWith('../')
   ) {
-    return path.resolve(path.dirname(filename), source)
+    return path.resolve(path.dirname(currentFile), importSpecifier)
   }
   return null
 }
 
 /** @type {import('eslint').Rule.RuleModule} */
 const moduleBoundaries = {
-  create(context) {
-    const filename = context.filename
-    const srcRoot = findSrcRoot(filename)
-    if (!srcRoot) return {}
+  create({ filename: currentFile, report }) {
+    const currentSrcRoot = findSrcRoot(currentFile)
+    if (!currentSrcRoot) return {}
 
-    const own = parseModulePath(srcRoot, filename)
+    const currentModule = getModuleLocation(currentSrcRoot, currentFile)
 
     /** @param {ModuleReference} node */
-    const check = (node) => {
-      const sourceNode = node.source
+    const checkImport = (node) => {
+      const specifierNode = node.source
       if (
-        sourceNode?.type !== 'Literal' ||
-        typeof sourceNode.value !== 'string'
+        specifierNode?.type !== 'Literal' ||
+        typeof specifierNode.value !== 'string'
       )
         return
-      const source = sourceNode.value
-      const absolute = resolveSource(srcRoot, filename, source)
-      if (!absolute) return
-      const target = parseModulePath(srcRoot, absolute)
-      if (!target || !target.name) return
+      const importSpecifier = specifierNode.value
+      const importedPath = resolveImportPath(
+        currentSrcRoot,
+        currentFile,
+        importSpecifier,
+      )
+      if (!importedPath) return
+      const importedModule = getModuleLocation(currentSrcRoot, importedPath)
+      if (!importedModule?.name) return
 
-      if (own && target.name === own.name) {
-        if (source.startsWith('@/')) {
-          context.report({
-            data: { name: own.name },
+      if (currentModule && importedModule.name === currentModule.name) {
+        if (importSpecifier.startsWith('@/')) {
+          report({
+            data: { name: currentModule.name },
             messageId: 'selfAlias',
-            node: sourceNode,
+            node: specifierNode,
           })
         }
         return
       }
 
       if (
-        target.rest === '' ||
-        target.rest === '/' ||
-        INDEX_RE.test(target.rest)
+        importedModule.rest === '' ||
+        importedModule.rest === '/' ||
+        /^\/index(\.(ts|tsx|js|jsx))?$/.test(importedModule.rest)
       )
         return
 
-      context.report({
-        data: { name: target.name, source },
+      report({
+        data: { name: importedModule.name, source: importSpecifier },
         messageId: 'deepImport',
-        node: sourceNode,
+        node: specifierNode,
       })
     }
 
     return {
-      ExportAllDeclaration: check,
-      ExportNamedDeclaration: check,
-      ImportDeclaration: check,
-      ImportExpression: check,
+      ExportAllDeclaration: checkImport,
+      ExportNamedDeclaration: checkImport,
+      ImportDeclaration: checkImport,
+      ImportExpression: checkImport,
     }
   },
   meta: {
