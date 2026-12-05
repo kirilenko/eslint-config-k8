@@ -20,17 +20,21 @@
   "scripts": {
     "setup": "[[ -s $HOME/.nvm/nvm.sh ]] && . $HOME/.nvm/nvm.sh && nvm use && pnpm i",
     "test": "node --test test/*.test.js",
-    "publish": "semantic-release"
+    "publish": "semantic-release",
+    "typecheck": "tsc"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@semantic-release/changelog": "^7.0.0",
     "@semantic-release/git": "^11.0.1",
+    "@types/estree": "^1.0.11",
+    "@types/node": "^26.6.11",
     "@types/react": "^19.3.0",
     "eslint": "^10.14.0",
     "eslint-plugin-perfectionist": "^5.9.1",
     "react": "^19.3.1",
-    "semantic-release": "^26.0.1"
+    "semantic-release": "^26.0.1",
+    "typescript": "^7.0.2"
   },
   "peerDependencies": {
     "@eslint-react/eslint-plugin": "^5.28.8",

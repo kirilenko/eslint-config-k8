@@ -41,5 +41,8 @@ jobs:
         if: matrix.eslint != 10
         run: pnpm add -D eslint@${{ matrix.eslint }} @eslint/js@${{ matrix.eslint }}
 
+      - name: Typecheck
+        run: pnpm typecheck
+
       - name: Test
         run: pnpm test

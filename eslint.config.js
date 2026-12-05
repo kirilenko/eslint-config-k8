@@ -1,5 +1,5 @@
-import pluginEslintReact from '@eslint-react/eslint-plugin'
 import eslintJs from '@eslint/js'
+import pluginEslintReact from '@eslint-react/eslint-plugin'
 import { defineConfig } from 'eslint/config'
 import { createTypeScriptImportResolver } from 'eslint-import-resolver-typescript'
 import pluginHooks from 'eslint-plugin-hooks'

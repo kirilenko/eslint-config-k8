@@ -9,14 +9,31 @@ import path from 'node:path'
 
 const INDEX_RE = /^\/index(\.(ts|tsx|js|jsx))?$/
 
-/** Root `src` directory of the file (the last `/src/` segment, so it works inside monorepo packages too). */
+/**
+ * @typedef {{ name: string, rest: string }} ModulePath
+ * @typedef {import('estree').ImportDeclaration
+ *   | import('estree').ExportNamedDeclaration
+ *   | import('estree').ExportAllDeclaration
+ *   | import('estree').ImportExpression} ModuleReference
+ */
+
+/**
+ * Root `src` directory of the file (the last `/src/` segment, so it works inside monorepo packages too).
+ * @param {string} filename
+ * @returns {string | null}
+ */
 const findSrcRoot = (filename) => {
   const marker = `${path.sep}src${path.sep}`
   const at = filename.lastIndexOf(marker)
   return at === -1 ? null : filename.slice(0, at + marker.length - 1)
 }
 
-/** Splits an absolute path inside `<src>/modules/` into module name and the rest (`''`, `/index.ts`, `/ops/merge`). */
+/**
+ * Splits an absolute path inside `<src>/modules/` into module name and the rest (`''`, `/index.ts`, `/ops/merge`).
+ * @param {string} srcRoot
+ * @param {string} absolute
+ * @returns {ModulePath | null}
+ */
 const parseModulePath = (srcRoot, absolute) => {
   const modulesDir = path.join(srcRoot, 'modules') + path.sep
   if (!absolute.startsWith(modulesDir)) return null
@@ -27,6 +44,13 @@ const parseModulePath = (srcRoot, absolute) => {
     : { name: relative.slice(0, slash), rest: relative.slice(slash) }
 }
 
+/**
+ * Resolves an `@/` or relative import to an absolute path; other specifiers (packages, other aliases) give `null`.
+ * @param {string} srcRoot
+ * @param {string} filename
+ * @param {string} source
+ * @returns {string | null}
+ */
 const resolveSource = (srcRoot, filename, source) => {
   if (source.startsWith('@/')) return path.join(srcRoot, source.slice(2))
   if (
@@ -49,9 +73,15 @@ const moduleBoundaries = {
 
     const own = parseModulePath(srcRoot, filename)
 
+    /** @param {ModuleReference} node */
     const check = (node) => {
-      if (!node?.source || typeof node.source.value !== 'string') return
-      const source = node.source.value
+      const sourceNode = node.source
+      if (
+        sourceNode?.type !== 'Literal' ||
+        typeof sourceNode.value !== 'string'
+      )
+        return
+      const source = sourceNode.value
       const absolute = resolveSource(srcRoot, filename, source)
       if (!absolute) return
       const target = parseModulePath(srcRoot, absolute)
@@ -62,7 +92,7 @@ const moduleBoundaries = {
           context.report({
             data: { name: own.name },
             messageId: 'selfAlias',
-            node: node.source,
+            node: sourceNode,
           })
         }
         return
@@ -78,7 +108,7 @@ const moduleBoundaries = {
       context.report({
         data: { name: target.name, source },
         messageId: 'deepImport',
-        node: node.source,
+        node: sourceNode,
       })
     }
 
