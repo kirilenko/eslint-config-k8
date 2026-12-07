@@ -1,3 +1,11 @@
+# [5.0.0](https://github.com/kirilenko/eslint-config-k8/compare/v4.1.0...v5.0.0) (2026-12-07)
+
+* feat(module-boundaries)!: require module root imports ([2c18bbd](https://github.com/kirilenko/eslint-config-k8/commit/2c18bbda6beb6e95310a4ab6677acc0da4799179))
+
+### BREAKING CHANGES
+
+* k8/module-boundaries reports '/' and '/index' suffixes on module imports (autofixable)
+
 # [4.1.0](https://github.com/kirilenko/eslint-config-k8/compare/v4.0.0...v4.1.0) (2026-12-02)
 
 
