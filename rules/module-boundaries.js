@@ -66,10 +66,7 @@ const resolveImportPath = (currentSrcRoot, currentFile, importSpecifier) => {
   return null
 }
 
-/** `rest` values that still point at the module's public `index`. */
-const INDEX_REST = /^\/(index(\.(ts|tsx|js|jsx))?)?$/
-
-/** Trailing `/` or `/index(.ext)` of a specifier, removed by the autofix. */
+/** Trailing `/` or `/index(.ext)`: a path ending with it still points at the module root. */
 const INDEX_SUFFIX = /\/(index(\.(ts|tsx|js|jsx))?)?$/
 
 /** @type {import('eslint').Rule.RuleModule} */
@@ -111,7 +108,7 @@ const moduleBoundaries = {
 
       if (importedModule.rest === '' && !importSpecifier.endsWith('/')) return
 
-      if (importedModule.rest === '' || INDEX_REST.test(importedModule.rest)) {
+      if (importedModule.rest.replace(INDEX_SUFFIX, '') === '') {
         const rootSpecifier = importSpecifier.replace(INDEX_SUFFIX, '')
         const quote = specifierNode.raw?.[0] ?? "'"
         report({
