@@ -94,3 +94,16 @@ export default defineConfig([
   import { createTable } from '@/modules/table/create' // ✗ reaches inside the module
   import { createTable } from '@/modules/table/index' // ✗ autofixed to '@/modules/table'
   ```
+
+- **Padding after hanging lines** — `k8/padding-after-hanging-line` (warn, autofixable): a statement whose last line is a hanging continuation (indented deeper than the statement start) is followed by a blank line, so the next statement doesn't read as part of it. One-liners and statements closed at their own indentation (`foo({ … })`, `if (…) { … }`) are left alone.
+
+  ```ts
+  if (!node)
+    return
+  // ✗ blank line expected above
+  const path = parts
+    .map((part) => part.trim())
+    .join('/')
+
+  const slash = path.indexOf('/') // ✓
+  ```

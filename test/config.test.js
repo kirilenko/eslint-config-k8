@@ -13,6 +13,7 @@ const expected = {
   'src/a11y.tsx': ['jsx-a11y-x/alt-text'],
   'src/eqeqeq.ts': ['eqeqeq'],
   'src/floating-promise.ts': ['@typescript-eslint/no-floating-promises'],
+  'src/hanging-line.ts': ['k8/padding-after-hanging-line'],
   'src/hooks-order.tsx': ['hooks/sort'],
   'src/lib/restricted.ts': ['import-x/no-restricted-paths'],
   'src/missing-key.tsx': ['@eslint-react/no-missing-key'],

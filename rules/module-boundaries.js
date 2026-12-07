@@ -39,6 +39,7 @@ const getModuleLocation = (currentSrcRoot, currentFileOrImportedPath) => {
     .slice(modulesDir.length)
     .split(path.sep)
     .join('/')
+
   const slash = pathInModules.indexOf('/')
   return slash === -1
     ? { name: pathInModules, rest: '' }
@@ -55,6 +56,7 @@ const getModuleLocation = (currentSrcRoot, currentFileOrImportedPath) => {
 const resolveImportPath = (currentSrcRoot, currentFile, importSpecifier) => {
   if (importSpecifier.startsWith('@/'))
     return path.join(currentSrcRoot, importSpecifier.slice(2))
+
   if (
     importSpecifier === '.' ||
     importSpecifier === '..' ||
@@ -85,6 +87,7 @@ const moduleBoundaries = {
         typeof specifierNode.value !== 'string'
       )
         return
+
       const importSpecifier = specifierNode.value
       const importedPath = resolveImportPath(
         currentSrcRoot,
@@ -114,7 +117,10 @@ const moduleBoundaries = {
         report({
           data: { root: rootSpecifier, source: importSpecifier },
           fix: (fixer) =>
-            fixer.replaceText(specifierNode, `${quote}${rootSpecifier}${quote}`),
+            fixer.replaceText(
+              specifierNode,
+              `${quote}${rootSpecifier}${quote}`,
+            ),
           messageId: 'indexImport',
           node: specifierNode,
         })

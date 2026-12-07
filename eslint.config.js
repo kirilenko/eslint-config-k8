@@ -13,6 +13,15 @@ import globals from 'globals'
 import tsEslint from 'typescript-eslint'
 
 import moduleBoundaries from './rules/module-boundaries.js'
+import paddingAfterHangingLine from './rules/padding-after-hanging-line.js'
+
+const pluginK8 = {
+  meta: { name: 'k8' },
+  rules: {
+    'module-boundaries': moduleBoundaries,
+    'padding-after-hanging-line': paddingAfterHangingLine,
+  },
+}
 
 const eslintReactRecommended = pluginEslintReact.configs['recommended-type-checked']
 
@@ -169,7 +178,7 @@ export default defineConfig(
   {
     // Modules in src/modules/<name> are imported only through their index (@/modules/<name>)
     files: ['**/src/**/*.{ts,tsx}'],
-    plugins: { k8: { meta: { name: 'k8' }, rules: { 'module-boundaries': moduleBoundaries } } },
+    plugins: { k8: pluginK8 },
     rules: {
       'k8/module-boundaries': 'error',
     },
@@ -235,6 +244,15 @@ export default defineConfig(
           },
         ]
       })(),
+    },
+  },
+
+  {
+    // A statement ending with a hanging line is followed by a blank line
+    files: ['**/*.?(m|c)js', '**/*.{ts,tsx}'],
+    plugins: { k8: pluginK8 },
+    rules: {
+      'k8/padding-after-hanging-line': 'warn',
     },
   },
 
