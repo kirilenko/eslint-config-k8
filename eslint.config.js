@@ -23,11 +23,14 @@ const pluginK8 = {
   },
 }
 
-const eslintReactRecommended = pluginEslintReact.configs['recommended-type-checked']
+const eslintReactRecommended =
+  pluginEslintReact.configs['recommended-type-checked']
 
 // @eslint-react ports the hooks rules; the official eslint-plugin-react-hooks keeps them instead
 const eslintReactHooksDuplicates = Object.keys(eslintReactRecommended.rules)
-  .filter((rule) => rule.replace('@eslint-react/', '') in pluginReactHooks.rules)
+  .filter(
+    (rule) => rule.replace('@eslint-react/', '') in pluginReactHooks.rules,
+  )
   .map((rule) => [rule, 'off'])
 
 export default defineConfig(
@@ -260,7 +263,10 @@ export default defineConfig(
     files: ['**/*.?(m|c)js', '**/*.{ts,tsx}'],
     plugins: { perfectionist: pluginPerfectionist },
     rules: {
-      'perfectionist/sort-objects': ['warn', { order: 'asc', type: 'alphabetical' }],
+      'perfectionist/sort-objects': [
+        'warn',
+        { order: 'asc', type: 'alphabetical' },
+      ],
     },
   },
 
@@ -274,5 +280,5 @@ export default defineConfig(
       'import-x/no-commonjs': 'off',
       strict: 'off',
     },
-  }
+  },
 )

@@ -33,7 +33,9 @@ for (const result of results) {
   const file = path.relative(cwd, result.filePath)
 
   test(file, () => {
-    const rules = [...new Set(result.messages.map((m) => m.ruleId ?? m.message))].sort()
+    const rules = [
+      ...new Set(result.messages.map((m) => m.ruleId ?? m.message)),
+    ].sort()
 
     assert.deepEqual(rules, expected[file] ?? [])
   })
@@ -42,5 +44,8 @@ for (const result of results) {
 test('every expected fixture was linted', () => {
   const linted = results.map((r) => path.relative(cwd, r.filePath))
 
-  assert.deepEqual(Object.keys(expected).filter((f) => !linted.includes(f)), [])
+  assert.deepEqual(
+    Object.keys(expected).filter((f) => !linted.includes(f)),
+    [],
+  )
 })

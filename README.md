@@ -9,22 +9,22 @@ Opinionated ESLint flat config for TypeScript React apps. Includes rules for imp
 
 ### Peer dependencies
 
-| Package | Version |
-| --- | --- |
-| `eslint` | `>=9.36.0` |
-| `@eslint/js` | `>=9.36.0` |
-| `typescript` | `>=4.8.4` |
-| `typescript-eslint` | `^8.56.0` |
-| `globals` | `^17.0.0` |
-| `@eslint-react/eslint-plugin` | `^5.28.8` |
-| `eslint-plugin-react-hooks` | `^7.1.0` |
-| `eslint-plugin-react-refresh` | `^0.4.22 \|\| ^0.5.0` |
-| `eslint-plugin-import-x` | `^4.18.1` |
-| `eslint-plugin-jsx-a11y-x` | `^0.2.0` |
-| `eslint-import-resolver-typescript` | `^4.4.4` |
-| `eslint-plugin-simple-import-sort` | `^13.0.0 \|\| ^14.0.0` |
-| `eslint-plugin-perfectionist` | `^5.0.0` |
-| `eslint-plugin-hooks` | `^0.4.3` |
+| Package                             | Version                |
+| ----------------------------------- | ---------------------- |
+| `eslint`                            | `>=9.36.0`             |
+| `@eslint/js`                        | `>=9.36.0`             |
+| `typescript`                        | `>=4.8.4`              |
+| `typescript-eslint`                 | `^8.56.0`              |
+| `globals`                           | `^17.0.0`              |
+| `@eslint-react/eslint-plugin`       | `^5.28.8`              |
+| `eslint-plugin-react-hooks`         | `^7.1.0`               |
+| `eslint-plugin-react-refresh`       | `^0.4.22 \|\| ^0.5.0`  |
+| `eslint-plugin-import-x`            | `^4.18.1`              |
+| `eslint-plugin-jsx-a11y-x`          | `^0.2.0`               |
+| `eslint-import-resolver-typescript` | `^4.4.4`               |
+| `eslint-plugin-simple-import-sort`  | `^13.0.0 \|\| ^14.0.0` |
+| `eslint-plugin-perfectionist`       | `^5.0.0`               |
+| `eslint-plugin-hooks`               | `^0.4.3`               |
 
 ### Installation
 
@@ -97,6 +97,7 @@ export default defineConfig([
 
 - **Padding after hanging lines** — `k8/padding-after-hanging-line` (warn, autofixable): a statement whose last line is a hanging continuation (indented deeper than the statement start) is followed by a blank line, so the next statement doesn't read as part of it. One-liners and statements closed at their own indentation (`foo({ … })`, `if (…) { … }`) are left alone.
 
+  <!-- prettier-ignore -->
   ```ts
   if (!node)
     return
