@@ -76,6 +76,28 @@ export default defineConfig([
 ])
 ```
 
+### Prettier
+
+The package also ships a shared Prettier config (`semi: false`, `singleQuote: true`). Install Prettier and reference the config in your `package.json`:
+
+```bash
+pnpm add -D prettier
+```
+
+```json
+{
+  "prettier": "eslint-config-k8/prettier.json"
+}
+```
+
+To override options, use a `.prettierrc.mjs` instead:
+
+```js
+import config from 'eslint-config-k8/prettier.json' with { type: 'json' }
+
+export default { ...config, printWidth: 100 }
+```
+
 ### What's included
 
 - **TypeScript** — type-checked rules via `typescript-eslint` (`no-unsafe-*`, `no-floating-promises`, `prefer-nullish-coalescing`, `consistent-type-imports`, etc.)
