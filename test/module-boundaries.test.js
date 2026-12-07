@@ -66,6 +66,42 @@ tester.run('module-boundaries', moduleBoundaries, {
       errors: [{ messageId: 'selfAlias' }],
       filename: inModule('table-model/ops/merge.ts'),
     },
+    {
+      code: "import { insertRow } from '@/modules/table-model/index'",
+      errors: [{ messageId: 'indexImport' }],
+      filename: inModule('fabric-table/table.ts'),
+      output: "import { insertRow } from '@/modules/table-model'",
+    },
+    {
+      code: 'import { insertRow } from "../../table-model/index.ts"',
+      errors: [{ messageId: 'indexImport' }],
+      filename: inModule('fabric-table/controller/table-controller.ts'),
+      output: 'import { insertRow } from "../../table-model"',
+    },
+    {
+      code: "import { Board } from '@/modules/board/'",
+      errors: [{ messageId: 'indexImport' }],
+      filename: `${SRC}/app/app.tsx`,
+      output: "import { Board } from '@/modules/board'",
+    },
+    {
+      code: "export * from '../board/'",
+      errors: [{ messageId: 'indexImport' }],
+      filename: inModule('table-ui/index.ts'),
+      output: "export * from '../board'",
+    },
+    {
+      code: "const m = import('@/modules/board/index.tsx')",
+      errors: [{ messageId: 'indexImport' }],
+      filename: `${SRC}/app/app.tsx`,
+      output: "const m = import('@/modules/board')",
+    },
+    {
+      code: "import { x } from '@/modules/index/'",
+      errors: [{ messageId: 'indexImport' }],
+      filename: `${SRC}/app/app.tsx`,
+      output: "import { x } from '@/modules/index'",
+    },
   ],
   valid: [
     {
@@ -73,16 +109,8 @@ tester.run('module-boundaries', moduleBoundaries, {
       filename: inModule('fabric-table/table.ts'),
     },
     {
-      code: "import { insertRow } from '@/modules/table-model/index'",
-      filename: inModule('fabric-table/table.ts'),
-    },
-    {
       code: "import { insertRow } from '../table-model'",
       filename: inModule('fabric-table/table.ts'),
-    },
-    {
-      code: "import { insertRow } from '../../table-model/index.ts'",
-      filename: inModule('fabric-table/controller/table-controller.ts'),
     },
     {
       code: "import { merge } from './ops/merge'",
@@ -118,6 +146,10 @@ tester.run('module-boundaries', moduleBoundaries, {
     },
     {
       code: "import { Board } from '@/modules/board'",
+      filename: `${SRC}/app/app.tsx`,
+    },
+    {
+      code: "import { x } from '@/modules/index'",
       filename: `${SRC}/app/app.tsx`,
     },
     {

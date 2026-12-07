@@ -3,7 +3,7 @@ import path from 'node:path'
 /**
  * Modules live in `src/modules/<name>/` and expose their public API via `index`.
  * Any import that resolves into another module must target the module root
- * (`@/modules/<name>` or a relative path to it) or its `index` file.
+ * (`@/modules/<name>` or a relative path to it), without a trailing `/` or `/index`.
  * Inside its own module, code imports relatively; `@/modules/<own>` is a self-import through the public API.
  */
 
@@ -66,6 +66,12 @@ const resolveImportPath = (currentSrcRoot, currentFile, importSpecifier) => {
   return null
 }
 
+/** `rest` values that still point at the module's public `index`. */
+const INDEX_REST = /^\/(index(\.(ts|tsx|js|jsx))?)?$/
+
+/** Trailing `/` or `/index(.ext)` of a specifier, removed by the autofix. */
+const INDEX_SUFFIX = /\/(index(\.(ts|tsx|js|jsx))?)?$/
+
 /** @type {import('eslint').Rule.RuleModule} */
 const moduleBoundaries = {
   create({ filename: currentFile, report }) {
@@ -103,12 +109,20 @@ const moduleBoundaries = {
         return
       }
 
-      if (
-        importedModule.rest === '' ||
-        importedModule.rest === '/' ||
-        /^\/index(\.(ts|tsx|js|jsx))?$/.test(importedModule.rest)
-      )
+      if (importedModule.rest === '' && !importSpecifier.endsWith('/')) return
+
+      if (importedModule.rest === '' || INDEX_REST.test(importedModule.rest)) {
+        const rootSpecifier = importSpecifier.replace(INDEX_SUFFIX, '')
+        const quote = specifierNode.raw?.[0] ?? "'"
+        report({
+          data: { root: rootSpecifier, source: importSpecifier },
+          fix: (fixer) =>
+            fixer.replaceText(specifierNode, `${quote}${rootSpecifier}${quote}`),
+          messageId: 'indexImport',
+          node: specifierNode,
+        })
         return
+      }
 
       report({
         data: { name: importedModule.name, source: importSpecifier },
@@ -128,9 +142,12 @@ const moduleBoundaries = {
     docs: {
       description: 'Import other modules only through their public index',
     },
+    fixable: 'code',
     messages: {
       deepImport:
         "'{{source}}' reaches inside module '{{name}}'. Import its public API instead: '@/modules/{{name}}'.",
+      indexImport:
+        "'{{source}}' points at the module's index. Import the module root instead: '{{root}}'.",
       selfAlias:
         "Module '{{name}}' imports itself through '@/modules/{{name}}'. Use a relative import inside the module.",
     },

@@ -85,11 +85,12 @@ export default defineConfig([
 - **Hooks ordering** — enforced call order via `eslint-plugin-hooks`
 - **Object sorting** — alphabetical key order via `eslint-plugin-perfectionist`
 - **Path restrictions** — `src/lib` is prevented from importing `src/modules`
-- **Module boundaries** — `k8/module-boundaries`: a module in `src/modules/<name>/` is imported from outside only through its public `index` (`@/modules/<name>` or a relative path to the module folder). Inside its own module, code imports relatively, not through `@/modules/<own>`. Works in every `src` of a monorepo.
+- **Module boundaries** — `k8/module-boundaries`: a module in `src/modules/<name>/` is imported from outside only through its public `index`, by the module root (`@/modules/<name>` or a relative path to the module folder). A trailing `/` or `/index` is reported and removed by the autofix. Inside its own module, code imports relatively, not through `@/modules/<own>`. Works in every `src` of a monorepo.
 
   ```ts
   // src/modules/board/board.ts
   import { createTable } from '@/modules/table' // ✓ public API
   import { createTable } from '../table' // ✓ same, relative
   import { createTable } from '@/modules/table/create' // ✗ reaches inside the module
+  import { createTable } from '@/modules/table/index' // ✗ autofixed to '@/modules/table'
   ```
