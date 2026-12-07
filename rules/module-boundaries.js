@@ -98,7 +98,7 @@ const moduleBoundaries = {
       const importedModule = getModuleLocation(currentSrcRoot, importedPath)
       if (!importedModule?.name) return
 
-      if (currentModule && importedModule.name === currentModule.name) {
+      if (importedModule.name === currentModule?.name) {
         if (importSpecifier.startsWith('@/')) {
           report({
             data: { name: currentModule.name },
