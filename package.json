@@ -1,6 +1,6 @@
 {
   "name": "eslint-config-k8",
-  "version": "5.1.0",
+  "version": "5.2.0",
   "description": "ESLint v.9/10 Config for React App",
   "repository": {
     "type": "git",

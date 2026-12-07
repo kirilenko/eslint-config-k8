@@ -1,3 +1,9 @@
+# [5.2.0](https://github.com/kirilenko/eslint-config-k8/compare/v5.1.0...v5.2.0) (2026-12-07)
+
+### Features
+
+* ship shared prettier config ([99c883b](https://github.com/kirilenko/eslint-config-k8/commit/99c883b39381d4aebe4b625610c9115e88523b69))
+
 # [5.1.0](https://github.com/kirilenko/eslint-config-k8/compare/v5.0.0...v5.1.0) (2026-12-07)
 
 ### Features
