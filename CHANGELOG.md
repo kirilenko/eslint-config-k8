@@ -1,3 +1,9 @@
+# [5.1.0](https://github.com/kirilenko/eslint-config-k8/compare/v5.0.0...v5.1.0) (2026-12-07)
+
+### Features
+
+* add k8/padding-after-hanging-line rule ([9754153](https://github.com/kirilenko/eslint-config-k8/commit/9754153b5c879338246702837197d01d0f0fd596))
+
 # [5.0.0](https://github.com/kirilenko/eslint-config-k8/compare/v4.1.0...v5.0.0) (2026-12-07)
 
 * feat(module-boundaries)!: require module root imports ([2c18bbd](https://github.com/kirilenko/eslint-config-k8/commit/2c18bbda6beb6e95310a4ab6677acc0da4799179))
